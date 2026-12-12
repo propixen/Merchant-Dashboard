@@ -1320,7 +1320,7 @@ document.head.appendChild(c)})();
 function fbReq(url,opts){return fetch(url,opts).then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
 if(!r.ok){var m=j&&j.error;m=m&&(m.message||m);throw new Error(typeof m==="string"?m:("HTTP "+r.status))}return j})})}
 function authCall(ep,body){return fbReq(FB_AUTH_URL+"/accounts:"+ep+"?key="+encodeURIComponent(FB_API_KEY),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}
-function saveAuth(){try{if(AUTH)localStorage.setItem("mdash-auth",JSON.stringify(AUTH));else localStorage.removeItem("mdash-auth")}catch(e){}}
+function saveAuth(){try{if(AUTH)localStorage.setItem("mdash-auth",JSON.stringify(AUTH));else{localStorage.removeItem("mdash-auth");localStorage.removeItem("mdash-boot")}}catch(e){}}
 function loadAuth(){try{AUTH=JSON.parse(localStorage.getItem("mdash-auth")||"null")}catch(e){AUTH=null}}
 function setAuth(j){AUTH={uid:j.localId||j.user_id,email:j.email||(AUTH&&AUTH.email)||"",idToken:j.idToken||j.id_token,refresh:j.refreshToken||j.refresh_token,exp:Date.now()+(+(j.expiresIn||j.expires_in))*1000};saveAuth()}
 function tok(){if(!AUTH)return Promise.reject(new Error("NOAUTH"));if(Date.now()<AUTH.exp-120000)return Promise.resolve(AUTH.idToken);
@@ -1350,12 +1350,28 @@ function stopSync(){clearTimeout(PT);PT=null;if(ES){ES.close();ES=null}clearTime
 function logout(msg){stopSync();AUTH=null;ME=null;CTX=null;saveAuth();showLogin(msg)}
 function appShow(){var a=document.querySelector(".app");if(a)a.style.visibility=""}
 function startAuth(){loadAuth();if(!AUTH){showLogin();return}
+var BAD=/NOACCESS|MERCHANT_OFF|SUB_EXPIRED|INVALID|TOKEN|USER_NOT_FOUND|USER_DISABLED|Permission|HTTP 40[13]/;
+var c=fastBoot();
+if(c){verifyBoot(c).catch(function(e){if(BAD.test(String(e&&e.message)))logout(aerr(e))});return}
 if(!window.__sa){window.__sa=1;var a0=document.querySelector(".app");if(a0)a0.style.visibility="hidden"}
-boot().then(appShow).catch(function(e){appShow();var bad=/NOACCESS|MERCHANT_OFF|SUB_EXPIRED|INVALID|TOKEN|USER_NOT_FOUND|USER_DISABLED|Permission|HTTP 40[13]/.test(String(e.message));
-if(bad){AUTH=null;saveAuth();showLogin(aerr(e))}else{document.getElementById("main").innerHTML='<div class="empty">'+esc(aerr(e))+'</div>';setTimeout(startAuth,5000)}})}
+boot().then(appShow).catch(function(e){appShow();
+if(BAD.test(String(e.message))){AUTH=null;saveAuth();showLogin(aerr(e))}else{document.getElementById("main").innerHTML='<div class="empty">'+esc(aerr(e))+'</div>';setTimeout(startAuth,5000)}})}
+
 function boot(){return dbGet("users/"+AUTH.uid).then(function(u){if(!u||u.active!==true)throw new Error("NOACCESS");ME=u;
-if(u.role==="master"){return enterMaster()}
-return dbGet("merchants/"+u.merchantId+"/meta").then(function(m){if(!m||m.active!==true)throw new Error("MERCHANT_OFF");SUBLOCK=!!subState(m.sub).lock;SUBNOW=m.sub||null;enterMerchant(u.merchantId,m.name,u.role)})})}
+if(u.role==="master"){bootCache(u,null);return enterMaster()}
+return dbGet("merchants/"+u.merchantId+"/meta").then(function(m){if(!m||m.active!==true)throw new Error("MERCHANT_OFF");SUBLOCK=!!subState(m.sub).lock;SUBNOW=m.sub||null;bootCache(u,m);enterMerchant(u.merchantId,m.name,u.role)})})}
+function bootCache(u,m){try{localStorage.setItem("mdash-boot",JSON.stringify({uid:AUTH.uid,me:u,meta:m?{name:m.name,sub:m.sub||null}:null}))}catch(e){}}
+/* রিফ্রেশে সাথে সাথে ড্যাশবোর্ড দেখানো: আগের সফল লগইনের তথ্য থেকে আগে খুলে, পরে ব্যাকগ্রাউন্ডে যাচাই করে */
+function fastBoot(){var c=null;try{c=JSON.parse(localStorage.getItem("mdash-boot")||"null")}catch(e){}
+if(!c||!AUTH||c.uid!==AUTH.uid||!c.me||c.me.active!==true)return null;
+try{ME=c.me;if(ME.role==="master"){enterMaster();return c}
+if(!c.meta||!ME.merchantId)return null;SUBLOCK=!!subState(c.meta.sub).lock;SUBNOW=c.meta.sub||null;enterMerchant(ME.merchantId,c.meta.name,ME.role);return c}catch(e){return null}}
+function verifyBoot(c){return dbGet("users/"+AUTH.uid).then(function(u){if(!u||u.active!==true)throw new Error("NOACCESS");
+if(u.role==="master"){if(c.me.role!=="master")return boot();ME=u;bootCache(u,null);return}
+return dbGet("merchants/"+u.merchantId+"/meta").then(function(m){if(!m||m.active!==true)throw new Error("MERCHANT_OFF");
+var lock=!!subState(m.sub).lock;
+if(c.me.role!==u.role||c.me.merchantId!==u.merchantId||!c.meta||c.meta.name!==m.name||lock!==SUBLOCK)return boot();
+ME=u;SUBNOW=m.sub||null;bootCache(u,m)})})}
 function navShow(){var n=document.getElementById("nav");n.style.display="";document.getElementById("main").style.margin=""}
 function enterMaster(){stopSync();CTX=null;KEY="merchant-dash-master";S=load();navShow();VIEWS=VIEWS_ALL.filter(function(v){return v[0]==="master"||v[0]==="mnew"});view="master";sel=null;READY=true;try{HS=null;history.replaceState(null,"","#master")}catch(e){}render()}
 function enterMerchant(mid,name,role){stopSync();CTX={mid:mid,name:name,role:role};KEY="merchant-dash-v1:"+mid;var had=null;try{had=localStorage.getItem(KEY)}catch(e){}
