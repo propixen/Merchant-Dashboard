@@ -421,7 +421,7 @@ function adj(o,from,to){var d=(restocked(to)?1:0)-(restocked(from)?1:0);if(!d)re
 function refresh(){if(["dash","orders","track"].indexOf(view)>-1)render()}
 function attn(o){if(isTerm(o.status))return"";if(PROB.indexOf(o.status)>-1)return BN[o.status];
 if(!o.tid&&S.courier.connected)return o.sendErr?"কুরিয়ারে পাঠানো যায়নি: "+o.sendErr:"কুরিয়ারে পাঠানো হয়নি";
-if(o.syncErr)return"স্ট্যাটাস আনা যায়নি";
+if(o.syncErr)return"স্ট্যাটাস আনা যায়নি: "+o.syncErr;
 var h=o.history||[],last=h.length?h[h.length-1].t:0;if(last&&Date.now()-last>2592e5)return"৩ দিনের বেশি কোনো আপডেট নেই";return""}
 function dayKey(t){var d=new Date(t);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()}
 function last7(){var a=[],n=new Date();for(var i=6;i>=0;i--){var d=new Date(n.getFullYear(),n.getMonth(),n.getDate()-i);a.push({d:d,k:dayKey(d),n:0})}S.orders.forEach(function(o){var h=o.history||[];if(!h.length)return;var k=dayKey(h[0].t);a.forEach(function(x){if(x.k===k)x.n++})});return a}
@@ -695,7 +695,7 @@ if(/pending|review|\bnew\b|created/.test(r))return"Pending";
 return"";}
 function rawHtml(o){return o&&o.raw?'<br><small class="why">'+esc(o.courier||"কুরিয়ার")+': '+esc(o.raw)+'</small>':''}
 function courBreak(){var m={};S.orders.forEach(function(o){if(!o.courier||!o.raw)return;var k=o.courier+"\u0001"+o.raw;m[k]=(m[k]||0)+1});var rows=Object.keys(m).map(function(x){var p=x.split("\u0001");return{c:p[0],r:p[1],n:m[x]}}).sort(function(a,b){return b.n-a.n}).slice(0,20);if(!rows.length)return"";return'<div class="card"><div class="ch"><h2>কুরিয়ার অনুযায়ী স্ট্যাটাস</h2></div><div class="wrap"><table><tr><th>কুরিয়ার</th><th>কুরিয়ারের স্ট্যাটাস (হুবহু)</th><th>সংখ্যা</th></tr>'+rows.map(function(x){return'<tr><td>'+esc(x.c)+'</td><td>'+esc(x.r)+'</td><td>'+x.n+'</td></tr>'}).join("")+'</table></div></div>'}
-function syncOrder(o,say){var prov=o.courier||cur();return api("/status/"+encodeURIComponent(o.tid),undefined,prov).then(function(r){var d=r.data||{},raw=String(d.order_status_slug||d.order_status||"").trim(),m=mapStatus(raw);o.sync=Date.now();o.syncErr="";
+function syncOrder(o,say){var prov=o.courier||cur();return api("/status/"+encodeURIComponent(o.tid)+"?inv="+encodeURIComponent(o.id),undefined,prov).then(function(r){var d=r.data||{},raw=String(d.order_status_slug||d.order_status||"").trim(),m=mapStatus(raw);o.sync=Date.now();o.syncErr="";
 if(raw&&(raw!==o.raw||(m&&m!==o.status))){o.raw=raw;var st=m||o.status;adj(o,o.status,st);o.status=st;o.history.push({s:st,t:Date.now(),raw:raw});save();if(say)toast((m?BN[st]:raw)+(m?"":" (অজানা স্ট্যাটাস)"))}
 else{save();if(say)toast("নতুন আপডেট নেই ("+(raw||"অজানা")+")")}}).catch(function(e){o.syncErr=e.message;o.sync=Date.now();save();if(say)toast("আপডেট আনা যায়নি: "+e.message)})}
 var LASTSYNC=0;
