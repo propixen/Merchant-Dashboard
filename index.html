@@ -860,7 +860,7 @@ function nph(s){var d=bn2en(s||"").replace(/\D/g,"");if(d.indexOf("880")===0)d=d
 /* ===== Fraud Checker ===== */
 var FCQ="",FCSEQ=0;
 /* ফ্রড চেকারের সার্ভার (Cloudflare Worker) — deploy করে URL এখানে বসান। BD Courier API Key এখানে নয়, মাস্টার প্যানেল থেকে সেট হয়। */
-var FRAUD_URL="https://YOUR-WORKER.workers.dev";
+var FRAUD_URL="https://fraud-proxy.teampropixen.workers.dev";
 function fraudReady(){return MT&&FRAUD_URL.indexOf("YOUR-")<0}
 function fraudReq(path,opt){return tok().then(function(t){opt=opt||{};opt.headers=Object.assign({Authorization:"Bearer "+t},opt.headers||{});return fetch(FRAUD_URL.replace(/\/$/,"")+path,opt)}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok||j.ok===false){var e=new Error(j.error||("HTTP "+r.status));e.code=j.error||"";throw e}return j})})}
 function fraudErr(e){var c=e&&e.code||"",m=String(e&&e.message||e);return c==="NOKEY"?"ফ্রড চেকারের API Key এখনো সেট করা হয়নি। মাস্টারকে জানান।":c==="NOAUTH"?"লগইন মেয়াদ শেষ। আবার লগইন করুন।":c==="LIMIT"?"আজকের চেক লিমিট শেষ। কাল আবার চেষ্টা করুন।":c==="NOACCESS"||c==="MERCHANT_OFF"?"আপনার অ্যাকসেস নেই।":c==="UPSTREAM"?"BD Courier থেকে উত্তর আনা যায়নি। একটু পরে চেষ্টা করুন।":"ডেটা আনা যায়নি ("+m+")"}
