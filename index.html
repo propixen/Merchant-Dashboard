@@ -339,7 +339,7 @@ var FLOW=["Pending","Pickup assigned","Picked up","At hub","In transit","Last mi
 var ALL=FLOW.concat(["Partial delivery","On hold","Delivery failed","Pickup failed","Returned","Cancelled"]);
 var TERM=["Delivered","Partial delivery","Returned","Cancelled"],PROB=["On hold","Delivery failed","Pickup failed"];
 var BN={"Pending":"পেন্ডিং","Pickup assigned":"পিকআপ অ্যাসাইন","Picked up":"পিকআপ হয়েছে","At hub":"হাবে পৌঁছেছে","In transit":"ট্রানজিটে","Last mile hub":"লাস্ট মাইল হাব","Out for delivery":"ডেলিভারির পথে","Delivered":"ডেলিভারড","Partial delivery":"আংশিক ডেলিভারি","On hold":"হোল্ডে আছে","Delivery failed":"ডেলিভারি ব্যর্থ","Pickup failed":"পিকআপ ব্যর্থ","Returned":"রিটার্ন","Cancelled":"বাতিল"};
-var VIEWS=[["dash","ড্যাশবোর্ড"],["orders","অর্ডার"],["new","নতুন অর্ডার"],["inv","ইনভেন্টরি"],["track","ট্র্যাকিং"],["label","স্টিকার"],["rcv","রিটার্ন রিসিভ"],["cust","কাস্টমার"],["fin","ফাইন্যান্স"],["bulk","বাল্ক আপলোড"],["imp","হিস্ট্রি ইমপোর্ট"],["inbox","মেসেজ"],["cour","কুরিয়ার সেটিংস"]];
+var VIEWS=[["dash","ড্যাশবোর্ড"],["orders","অর্ডার"],["new","নতুন অর্ডার"],["inv","ইনভেন্টরি"],["track","ট্র্যাকিং"],["label","স্টিকার"],["rcv","রিটার্ন রিসিভ"],["cust","কাস্টমার"],["fraud","ফ্রড চেকার"],["fin","ফাইন্যান্স"],["bulk","বাল্ক আপলোড"],["imp","হিস্ট্রি ইমপোর্ট"],["inbox","মেসেজ"],["cour","কুরিয়ার সেটিংস"]];
 var KEY="merchant-dash-v1",view="dash",sel=null,S=load(),SENDING={},flt="all",TQ="";
 function seed(){var d=Date.now();return{products:[
 {id:1,sku:"TS-BLK-M",name:"কালো টি-শার্ট (M)",stock:24,price:550,low:5},
@@ -454,8 +454,8 @@ if(view==="master"&&CTX){if(PT||PUSHING){setTimeout(function(){if(view==="master
 if(view!=="rcv")camStop();applyTheme();
 document.getElementById("nav").innerHTML='<div class="brand" role="button" tabindex="0" data-navt="1" data-nt="'+tr("মেনু ছোট বা বড় করুন")+'"><span class="mk">'+ic("box")+'</span><span>'+(view==="master"||view==="mnew"?'মাস্টার প্যানেল<small>মার্চেন্ট ম্যানেজমেন্ট</small>':'মার্চেন্ট প্যানেল<small>অর্ডার, স্টক ও ট্র্যাকিং</small>')+'</span></div>'+VIEWS.map(function(v){return '<button data-v="'+v[0]+'" data-nt="'+tr(v[1])+'" aria-label="'+tr(v[1])+'" class="'+(v[0]===view?"on":"")+'">'+ic(v[0])+'<span>'+v[1]+'</span></button>'}).join("")+(MT&&ME?'<div class="navacct">'+(ME.role==="user"?"":'<button data-pw="1" data-nt="'+tr("পাসওয়ার্ড বদলান")+'">'+ic("pw")+'<span>পাসওয়ার্ড বদলান</span></button>')+'<button data-logout="1" class="out" data-nt="'+tr("লগআউট")+'">'+ic("out")+'<span>লগআউট</span></button></div>':'');
 document.querySelectorAll("nav button[data-v]").forEach(function(b){b.onclick=function(){go(b.dataset.v)}});
-var m=document.getElementById("main");m.innerHTML=acctBar()+topBar()+({dash:vDash,orders:vOrders,"new":vNew,inv:vInv,track:vTrack,label:vLabel,cust:vCust,fin:vFin,bulk:vBulk,imp:vImp,rcv:vRcv,cour:vCour,team:vTeam,inbox:vInbox,sub:vSub,master:vMaster,mnew:vMnew})[view]();
-var f=({"new":bindNew,inv:bindInv,cour:bindCour,team:bindTeam,inbox:bindInbox,sub:bindSub,master:bindMaster,mnew:bindMnew,dash:bindOrders,orders:bindOrders,track:bindOrders,label:bindLabel,bulk:bindBulk,imp:bindImp,rcv:bindRcv,cust:bindCust,fin:bindFin})[view];if(f)f();tl()}
+var m=document.getElementById("main");m.innerHTML=acctBar()+topBar()+({dash:vDash,orders:vOrders,"new":vNew,inv:vInv,track:vTrack,label:vLabel,cust:vCust,fraud:vFraud,fin:vFin,bulk:vBulk,imp:vImp,rcv:vRcv,cour:vCour,team:vTeam,inbox:vInbox,sub:vSub,master:vMaster,mnew:vMnew})[view]();
+var f=({"new":bindNew,inv:bindInv,cour:bindCour,team:bindTeam,inbox:bindInbox,sub:bindSub,master:bindMaster,mnew:bindMnew,dash:bindOrders,orders:bindOrders,track:bindOrders,label:bindLabel,bulk:bindBulk,imp:bindImp,rcv:bindRcv,cust:bindCust,fraud:bindFraud,fin:bindFin})[view];if(f)f();tl()}
 function isTerm(s){return TERM.indexOf(s)>-1}
 function restocked(s){return s==="Returned"||s==="Cancelled"}
 function getO(id){return S.orders.filter(function(x){return x.id===id})[0]}
@@ -526,7 +526,7 @@ return'<tr><td data-l="অর্ডার" class="clk" data-t="'+x.id+'"><div cl
 '<td data-l="COD"><div class="cv"><b>৳'+(+x.cod||0)+'</b>'+(+x.cod?'':'<small>প্রিপেইড</small>')+'</div></td>'+
 '<td data-l="ট্র্যাকিং ID"><div class="cv">'+(x.tid?'<span class="tid"><span class="mono">'+esc(x.tid)+'</span>'+cpb(x.tid)+'</span>':'<small class="'+(S.courier.connected&&!isTerm(x.status)?"low":"")+'">কুরিয়ারে যায়নি</small>')+'</div></td>'+
 '<td data-l="স্ট্যাটাস"><div class="cv">'+tag(x.status)+rawHtml(x)+mini(x)+(w&&PROB.indexOf(x.status)<0?'<span class="why">'+esc(w)+'</span>':'')+(x.status==="Returned"?'<small>'+(x.rcv?"রিসিভড":"রিসিভ বাকি")+'</small>':'')+'</div></td>'+
-'<td class="ac"><div class="acts"><button class="btn g sm" data-t="'+x.id+'">ট্র্যাক করুন</button>'+((isToday(t0)||(x.prn&&isToday(x.prn)))?'<button class="btn g sm" data-prt="'+x.id+'">'+(x.prn?'✓ আবার প্রিন্ট':'প্রিন্ট')+'</button>':'')+'<button class="btn dl sm" data-del="'+x.id+'">মুছুন</button></div></td></tr>'}).join("")+'</tbody></table></div>'+
+'<td class="ac"><div class="acts"><button class="btn g sm" data-t="'+x.id+'">ট্র্যাক করুন</button>'+'<button class="btn g sm" data-prt="'+x.id+'">'+(x.prn?'✓ আবার প্রিন্ট':'প্রিন্ট')+'</button>'+'<button class="btn dl sm" data-del="'+x.id+'">মুছুন</button></div></td></tr>'}).join("")+'</tbody></table></div>'+
 '<div class="more"><small>'+(list.length>OPG?shown.length+" / "+list.length:list.length+"টি অর্ডার")+'</small>'+(list.length>OPG?'<button class="btn g sm" data-more="1">আরও দেখুন</button>':'')+'</div>'}
 function drawOrd(){var el=document.getElementById("ob");if(!el)return;el.innerHTML=ordRows(olist());el.querySelectorAll("[data-t]").forEach(function(b){b.onclick=function(){sel=+b.dataset.t;go("track")}})}
 function todayPrt(){return S.orders.filter(function(x){var h=x.history||[];return x.tid&&h.length&&isToday(h[0].t)})}
@@ -857,6 +857,79 @@ var PAT={tid:[/consignment/,/tracking/,/ট্র্যাকিং|কনসা
 var NOT={tid:/merchant order/,name:/store|merchant|item|product/,phone:/merchant|store|alternate|secondary/,addr:/store|pickup|merchant/,district:/store|pickup|merchant/,cod:/fee|charge/,fee:/cod|collect/,date:/deliver|updat/};
 function bn2en(s){return String(s).replace(/[০-৯]/g,function(c){return"০১২৩৪৫৬৭৮৯".indexOf(c)})}
 function nph(s){var d=bn2en(s||"").replace(/\D/g,"");if(d.indexOf("880")===0)d=d.slice(2);if(d.length===10&&d[0]==="1")d="0"+d;return d}
+/* ===== Fraud Checker ===== */
+var FCQ="",FCSEQ=0;
+/* ফ্রড চেকারের সার্ভার (Cloudflare Worker) — deploy করে URL এখানে বসান। BD Courier API Key এখানে নয়, মাস্টার প্যানেল থেকে সেট হয়। */
+var FRAUD_URL="https://YOUR-WORKER.workers.dev";
+function fraudReady(){return MT&&FRAUD_URL.indexOf("YOUR-")<0}
+function fraudReq(path,opt){return tok().then(function(t){opt=opt||{};opt.headers=Object.assign({Authorization:"Bearer "+t},opt.headers||{});return fetch(FRAUD_URL.replace(/\/$/,"")+path,opt)}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok||j.ok===false){var e=new Error(j.error||("HTTP "+r.status));e.code=j.error||"";throw e}return j})})}
+function fraudErr(e){var c=e&&e.code||"",m=String(e&&e.message||e);return c==="NOKEY"?"ফ্রড চেকারের API Key এখনো সেট করা হয়নি। মাস্টারকে জানান।":c==="NOAUTH"?"লগইন মেয়াদ শেষ। আবার লগইন করুন।":c==="LIMIT"?"আজকের চেক লিমিট শেষ। কাল আবার চেষ্টা করুন।":c==="NOACCESS"||c==="MERCHANT_OFF"?"আপনার অ্যাকসেস নেই।":c==="UPSTREAM"?"BD Courier থেকে উত্তর আনা যায়নি। একটু পরে চেষ্টা করুন।":"ডেটা আনা যায়নি ("+m+")"}
+P.fraud='<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>';
+function vFraud(){return'<div class="ph"><div><h1>ফ্রড চেকার</h1><p class="sub" style="margin:0">কাস্টমারের নাম্বার দিন: সব কুরিয়ারে কয়টি পার্সেল ডেলিভারি ও রিটার্ন হয়েছে এবং সাকসেস রেশিও দেখুন।</p></div></div><div class="card">'+secH("🔍","কাস্টমার চেক","১১ ডিজিটের মোবাইল নাম্বার লিখুন")+'<div class="rtool"><input id="fcq" inputmode="tel" autocomplete="off" placeholder="01XXXXXXXXX" maxlength="16" value="'+esc(FCQ)+'"><button class="btn" type="button" id="fcb">চেক করুন</button></div></div><div id="fcr"></div>'}
+function bindFraud(){var q=document.getElementById("fcq");if(q&&q.value)fcRun();else if(q)q.focus()}
+function fcNum(o,k){for(var i=0;i<k.length;i++){var v=o[k[i]];if(v!=null&&v!==""&&!isNaN(+v))return+v}return null}
+function fcParse(x){if(!x||typeof x!=="object")return null;
+var t=fcNum(x,["total_parcels","total_parcel","total_orders","total_order","total_delivery","total","parcels"]),
+d=fcNum(x,["total_delivered","delivered","total_success","success","success_count","successful"]),
+r=fcNum(x,["total_cancelled","total_canceled","cancelled","canceled","total_returned","returned","total_return","return","cancel"]),
+p=fcNum(x,["success_ratio","success_rate","delivery_ratio","delivery_rate"]);
+if(t==null&&d==null&&r==null&&p==null)return null;
+d=d||0;r=r||0;if(t==null)t=d+r;
+if(p==null)p=t?Math.round(d*100/t):null;else{if(p>0&&p<=1&&t>1)p=p*100;p=Math.round(p)}
+return{t:t,d:d,r:r,p:p}}
+function fcBreak(x){var b=x.couriers||x.courier||x.breakdown||x.services||x.summary,out=[];
+if(Array.isArray(b))b.forEach(function(e){var s=fcParse(e);if(s)out.push({name:String(e.name||e.courier||e.service||e.provider||"—"),s:s})});
+else if(b&&typeof b==="object")Object.keys(b).forEach(function(k){var s=fcParse(b[k]);if(s)out.push({name:k,s:s})});
+return out}
+function fcPct(p){return p==null?"—":p+"%"}
+function fcLvl(p,r){return p==null?"":(r>=2&&p<60)||p<60?"er":p>=80?"ok":"wa"}
+function fcTiles(a){return'<div class="kpis">'+a.map(function(x){return'<div class="rt2 nc '+x[0]+'" style="cursor:default"><b>'+x[2]+'</b><span>'+x[1]+'</span></div>'}).join("")+'</div>'}
+function fcAllHtml(res){
+var lines=[],seen={},sum={t:0,d:0,r:0},ok=0,errs=[];
+res.forEach(function(x){if(x.err){errs.push(x);return}ok++;
+if(x.rows.length){x.rows.forEach(function(e){lines.push({n:e.name,s:e.s});if(!seen[e.name.toLowerCase()]){seen[e.name.toLowerCase()]=1;sum.t+=e.s.t;sum.d+=e.s.d;sum.r+=e.s.r}})}
+else if(x.tot){lines.push({n:x.prov,s:x.tot});if(!seen[x.prov.toLowerCase()]){seen[x.prov.toLowerCase()]=1;sum.t+=x.tot.t;sum.d+=x.tot.d;sum.r+=x.tot.r}}});
+var h=secH("🌐","সব কুরিয়ারের ডেটা (অল ওভার)","কুরিয়ারগুলোর নিজস্ব রেকর্ড থেকে");
+if(ok){var p=sum.t?Math.round(sum.d*100/sum.t):null,lv=fcLvl(p,sum.r);
+h+=fcTiles([["","মোট পার্সেল",sum.t],["ok","ডেলিভারড",sum.d],[sum.r?"er":"","রিটার্ন / ক্যানসেল",sum.r],[lv,"টোটাল সাকসেস রেশিও",fcPct(p)]]);
+h+='<div class="'+(lv==="er"?"nwarn":"fh "+(lv||"ok"))+'" style="margin:0 0 12px;display:block">'+(p==null?"এখনো কোনো পার্সেলের রেজাল্ট নেই।":lv==="er"?"ঝুঁকিপূর্ণ কাস্টমার: সব কুরিয়ার মিলিয়ে সাকসেস রেশিও কম।":lv==="wa"?"সতর্ক থাকুন: রিটার্ন একটু বেশি।":"নিরাপদ কাস্টমার: সব কুরিয়ার মিলিয়ে সাকসেস রেশিও ভালো।")+'</div>';
+h+='<div class="wrap"><table class="ot"><thead><tr><th>কুরিয়ার</th><th>মোট</th><th>ডেলিভারড</th><th>রিটার্ন</th><th>সাকসেস</th></tr></thead><tbody>'+lines.map(function(l){return'<tr><td data-l="কুরিয়ার"><b>'+esc(l.n)+'</b></td><td data-l="মোট">'+l.s.t+'</td><td data-l="ডেলিভারড">'+l.s.d+'</td><td data-l="রিটার্ন"><span class="'+(l.s.r?"low":"")+'">'+l.s.r+'</span></td><td data-l="সাকসেস">'+fcPct(l.s.p)+'</td></tr>'}).join("")+'</tbody></table></div>'}
+if(errs.length)h+='<div style="margin-top:10px">'+errs.map(function(x){return'<small class="low" style="display:block">'+esc(x.prov)+': ডেটা আনা যায়নি ('+esc(x.err)+')।</small>'}).join("")+'</div>';
+return{html:h,ok:ok}}
+function fcLocalHtml(d){var l=S.orders.filter(function(o){return o.phone&&nph(o.phone)===d}),h=secH("🗂️","আমার ড্যাশবোর্ডের হিস্ট্রি","শুধু এই ড্যাশবোর্ডের অর্ডার থেকে");
+if(!l.length)return h+'<div class="fh ok">এই নাম্বারে এই ড্যাশবোর্ডে কোনো অর্ডার নেই।</div>';
+var R={n:l.length,d:0,r:0,c:0,live:0,cod:0,name:"",cour:{}};
+l.forEach(function(o){var k=o.courier||"অজানা / ইমপোর্টেড",c=R.cour[k]||(R.cour[k]={n:0,d:0,r:0,c:0,live:0}),s=o.status;c.n++;
+if(o.name&&o.name!=="—"&&o.name!=="ইমপোর্টেড পার্সেল")R.name=o.name;
+if(s==="Delivered"||s==="Partial delivery"){R.d++;c.d++;if(s==="Delivered")R.cod+=+o.cod||0}else if(s==="Returned"){R.r++;c.r++}else if(s==="Cancelled"){R.c++;c.c++}else{R.live++;c.live++}});
+var p=(R.d+R.r)?Math.round(R.d*100/(R.d+R.r)):null,blk=!!(S.black&&S.black[d]),lv=blk?"er":fcLvl(p,R.r),rows=Object.keys(R.cour).map(function(k){return[k,R.cour[k]]}).sort(function(a,b){return b[1].n-a[1].n});
+return h+'<div class="cu" style="margin:6px 0 10px"><span class="av'+(lv==="er"?" w":"")+'">'+esc(ini(R.name||d))+'</span><div class="cv"><b class="cn">'+esc(R.name||"নাম নেই")+(blk?' <span class="ag er">ব্লকড</span>':'')+'</b><small>'+esc(d)+'</small></div></div>'+
+fcTiles([["","মোট অর্ডার",R.n],["ok","ডেলিভারড",R.d],[R.r?"er":"","রিটার্ন",R.r],["","ক্যানসেল",R.c],["bl","চলমান",R.live],[lv,"সাকসেস রেট",fcPct(p)],["","ডেলিভারড COD",fm(R.cod)]])+
+'<div class="wrap"><table class="ot"><thead><tr><th>কুরিয়ার</th><th>মোট</th><th>ডেলিভারড</th><th>রিটার্ন</th><th>ক্যানসেল</th><th>চলমান</th><th>সাকসেস</th></tr></thead><tbody>'+rows.map(function(x){var c=x[1],r=(c.d+c.r)?Math.round(c.d*100/(c.d+c.r)):null;return'<tr><td data-l="কুরিয়ার"><b>'+esc(x[0])+'</b></td><td data-l="মোট">'+c.n+'</td><td data-l="ডেলিভারড">'+c.d+'</td><td data-l="রিটার্ন"><span class="'+(c.r?"low":"")+'">'+c.r+'</span></td><td data-l="ক্যানসেল">'+c.c+'</td><td data-l="চলমান">'+c.live+'</td><td data-l="সাকসেস">'+fcPct(r)+'</td></tr>'}).join("")+'</tbody></table></div>'}
+function fcRun(){var q=document.getElementById("fcq"),el=document.getElementById("fcr");if(!q||!el)return;FCQ=q.value;var d=nph(q.value);
+if(!q.value.trim()){el.innerHTML="";return}
+if(d.length!==11){el.innerHTML='<div class="card"><small class="fh">১১ ডিজিটের সঠিক মোবাইল নাম্বার দিন।</small></div>';return}
+var seq=++FCSEQ,H=secH("🌐","সব কুরিয়ারের ডেটা (অল ওভার)","");
+el.innerHTML='<div class="card" id="fca">'+H+'<div class="empty">ডেটা আনা হচ্ছে…</div></div><div class="card" id="fcl">'+fcLocalHtml(d)+'</div>';
+var show=function(h){if(seq!==FCSEQ)return;var a=document.getElementById("fca");if(a)a.innerHTML=h};
+if(!fraudReady()){show(H+'<div class="nwarn">সব কুরিয়ারের ডেটা দেখার সার্ভার এখনো চালু করা হয়নি। নিচে শুধু আপনার নিজের হিস্ট্রি দেখানো হচ্ছে।</div>');return}
+fraudReq("/fraud/"+d).then(function(res){var rows=fcBreak(res),tot=fcParse(res.aggregate||null);if(!tot&&!rows.length)throw new Error("রেসপন্সে কোনো ডেটা নেই");show(fcAllHtml([{prov:"সব কুরিয়ার",tot:tot,rows:rows}]).html+(res.cached?'<small style="display:block;margin-top:8px;opacity:.7">সংরক্ষিত ফলাফল (৬ ঘণ্টার মধ্যে আগে চেক করা)</small>':''))}).catch(function(e){show(H+'<div class="nwarn">'+esc(fraudErr(e))+'</div>')})}
+document.addEventListener("input",function(e){var t=e.target;if(t&&t.id==="fcq"){clearTimeout(fcRun.t);fcRun.t=setTimeout(function(){if(nph(t.value).length===11||!t.value.trim())fcRun()},250)}});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.id==="fcq"){e.preventDefault();fcRun()}});
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#fcb"))fcRun()});
+EN.push(["ফ্রড চেকার","Fraud Checker"],["কাস্টমার চেক","Customer check"],["চেক করুন","Check"],["১১ ডিজিটের সঠিক মোবাইল নাম্বার দিন।","Enter a valid 11-digit mobile number."],["সব কুরিয়ারের ডেটা (অল ওভার)","All-courier data (overall)"],["আমার ড্যাশবোর্ডের হিস্ট্রি","My dashboard history"],["টোটাল সাকসেস রেশিও","Total success ratio"],["মোট পার্সেল","Total parcels"],["রিটার্ন / ক্যানসেল","Returned / cancelled"],["কুরিয়ার","Courier"],["মোট","Total"],["ক্যানসেল","Cancelled"],["মোট অর্ডার","Total orders"],["সাকসেস রেট","Success rate"],["অজানা / ইমপোর্টেড","Unknown / imported"]);
+/* ===== /Fraud Checker ===== */
+/* ===== মাস্টার প্যানেল: ফ্রড চেকার API Key (সব মার্চেন্টের জন্য একটাই) ===== */
+function fcmCard(){return'<div class="card" id="fcmc"><div class="ch"><h2>ফ্রড চেকার API (সব মার্চেন্টের জন্য)</h2></div><div id="fcms" class="sub">লোড হচ্ছে…</div><label style="margin-top:10px">BD Courier API Key<input id="fcmk" type="password" autocomplete="new-password" placeholder="Developer/API পেজ থেকে Key এখানে পেস্ট করুন"></label><div class="acts"><button class="btn" type="button" id="fcmsv">সেভ করুন</button><button class="btn g" type="button" id="fcmdl">Key মুছুন</button></div><small style="display:block;margin-top:8px;opacity:.75">এই একটা Key দিয়েই সব মার্চেন্ট ফ্রড চেকার চালাতে পারবে। Key সার্ভারে সুরক্ষিত থাকে, মার্চেন্টদের ব্রাউজারে কখনো যায় না।</small></div>'}
+function fcmStatus(){var el=document.getElementById("fcms");if(!el)return;
+if(!fraudReady()){el.innerHTML='<span class="ag wa">সার্ভার সেট নেই</span> <small>index.html-এ <code>FRAUD_URL</code> বসান (Cloudflare Worker-এর URL)।</small>';return}
+fraudReq("/admin/key").then(function(j){var e=document.getElementById("fcms");if(!e)return;e.innerHTML=j.hasKey?'<span class="ag ok">Key সেট আছে</span> <small>শেষ ৪ অক্ষর: ••••'+esc(j.last4||"")+(j.updated?" · আপডেট: "+fmtF(j.updated):"")+'</small>':'<span class="ag wa">Key এখনো সেট নেই</span> <small>নিচে Key দিয়ে সেভ করুন।</small>'}).catch(function(x){var e=document.getElementById("fcms");if(e)e.innerHTML='<span class="ag er">সার্ভার সমস্যা</span> <small>'+esc(fraudErr(x))+'</small>'})}
+function fcmBind(){var sv=document.getElementById("fcmsv"),dl=document.getElementById("fcmdl");if(!sv)return;fcmStatus();
+sv.onclick=function(){var k=document.getElementById("fcmk").value.trim();if(!fraudReady()){toast("আগে FRAUD_URL সেট করুন।");return}if(k.length<8){toast("সঠিক API Key দিন।");return}
+sv.disabled=true;fraudReq("/admin/key",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key:k})}).then(function(){document.getElementById("fcmk").value="";toast("API Key সেভ হয়েছে। এখন সব মার্চেন্ট ফ্রড চেকার ব্যবহার করতে পারবে।");fcmStatus()}).catch(function(e){toast(fraudErr(e))}).then(function(){sv.disabled=false})};
+dl.onclick=function(){if(!fraudReady())return;uiConfirm(tr("API Key মুছে ফেলবেন?")+"<br><small>"+tr("মুছলে কোনো মার্চেন্ট ফ্রড চেকার ব্যবহার করতে পারবে না।")+"</small>",tr("মুছুন"),{danger:true}).then(function(ok){if(!ok)return;fraudReq("/admin/key",{method:"DELETE"}).then(function(){toast("API Key মুছে ফেলা হয়েছে।");fcmStatus()}).catch(function(e){toast(fraudErr(e))})})}}
+EN.push(["ফ্রড চেকার API (সব মার্চেন্টের জন্য)","Fraud Checker API (for all merchants)"],["API Key সেভ হয়েছে। এখন সব মার্চেন্ট ফ্রড চেকার ব্যবহার করতে পারবে।","API key saved. All merchants can now use the Fraud Checker."],["API Key মুছে ফেলা হয়েছে।","API key removed."],["API Key মুছে ফেলবেন?","Remove the API key?"],["মুছলে কোনো মার্চেন্ট ফ্রড চেকার ব্যবহার করতে পারবে না।","No merchant will be able to use the Fraud Checker."]);
+
 function num(s){var n=parseFloat(bn2en(s||"").replace(/[^\d.\-]/g,""));return isNaN(n)?0:n}
 function pdate(s){s=String(s||"").trim();if(!s)return Date.now();var m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})(?:[ T,]+(\d{1,2}):(\d{2}))?/);if(m){var a=new Date(+m[3],+m[2]-1,+m[1],+m[4]||0,+m[5]||0);if(!isNaN(a))return a.getTime()}var b=new Date(s.replace(" ","T"));return isNaN(b)?Date.now():b.getTime()}
 function impMap(raw){var m=mapStatus(raw);if(m)return m;var r=String(raw).toLowerCase();return/payment|invoice|paid|settle|complete/.test(r)?"Delivered":""}
@@ -1532,7 +1605,7 @@ var MLIST=null;
 var MQ="",MF="all";
 function vMaster(){return'<div class="ph"><div><h1>মাস্টার প্যানেল</h1><p class="sub" style="margin:0">এখান থেকে মার্চেন্ট চালু বা বন্ধ করুন, আর তাদের ড্যাশবোর্ড খুলে দেখুন।</p></div><div class="acts"><button class="btn mbi" type="button" data-go="mnew">'+ic("mnew")+'<span>নতুন মার্চেন্ট</span></button></div></div>'+
 '<style>.mbi{display:inline-flex;align-items:center;gap:7px}.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 4px;border-top:1px solid rgba(128,128,128,.18)}.mav{width:42px;height:42px;border-radius:12px;background:#ff8a50;color:#111;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}.minf{flex:1;min-width:190px;overflow-wrap:anywhere}.minf small{display:block;opacity:.7}.mrow .acts{margin:0}</style>'+
-'<div class="kpis" id="mks"></div><div class="card"><div class="ch"><h2>পেমেন্ট নেওয়ার নম্বর</h2><button class="btn g sm" type="button" id="mbe">বদলান</button></div><div id="mbill"></div></div><div class="card" id="mreqc"><div class="ch"><h2>নতুন পেমেন্ট রিকোয়েস্ট</h2></div><div id="mreq"><div class="empty">লোড হচ্ছে…</div></div></div><div class="card"><div class="ch"><h2>সব মার্চেন্ট</h2></div><div class="rtool"><input id="mq" autocomplete="off" placeholder="নাম বা ইমেইল দিয়ে খুঁজুন" value="'+esc(MQ)+'"></div><div id="ml"><div class="empty">লোড হচ্ছে…</div></div></div>'}
+'<div class="kpis" id="mks"></div><div class="card"><div class="ch"><h2>পেমেন্ট নেওয়ার নম্বর</h2><button class="btn g sm" type="button" id="mbe">বদলান</button></div><div id="mbill"></div></div><div class="card" id="mreqc"><div class="ch"><h2>নতুন পেমেন্ট রিকোয়েস্ট</h2></div><div id="mreq"><div class="empty">লোড হচ্ছে…</div></div></div>'+fcmCard()+'<div class="card"><div class="ch"><h2>সব মার্চেন্ট</h2></div><div class="rtool"><input id="mq" autocomplete="off" placeholder="নাম বা ইমেইল দিয়ে খুঁজুন" value="'+esc(MQ)+'"></div><div id="ml"><div class="empty">লোড হচ্ছে…</div></div></div>'}
 function vMnew(){return'<h1>নতুন মার্চেন্ট</h1><p class="sub">এখান থেকে নতুন মার্চেন্ট খুলুন।</p>'+
 '<div class="card"><h2>নতুন মার্চেন্ট</h2><div class="mgrid"><label>মার্চেন্টের নাম<input id="mn" placeholder="Vibse Store" maxlength="60"></label><label>মালিকের নাম<input id="mo" maxlength="60"></label><label>মালিকের ইমেইল<input id="mem" type="email" autocomplete="off"></label><label>মালিকের পাসওয়ার্ড (কমপক্ষে ৬)<input id="mp" type="text" autocomplete="off"></label><label>মাসিক চার্জ (৳) — ফ্রি হলে খালি রাখুন<input id="mfee" type="number" min="0" inputmode="numeric" placeholder="যেমন 500"></label><label>প্রথম মেয়াদ শেষের তারিখ<input id="mexp" type="date" value="'+dVal(addMon(Date.now(),1))+'"></label></div><button class="btn" id="mc">মার্চেন্ট তৈরি করুন</button><div id="mmsg" class="sub" style="margin-top:10px"></div></div>'}
 function drawMaster(){var el=document.getElementById("ml"),ks=document.getElementById("mks");if(!el||!MLIST)return;
@@ -1547,7 +1620,7 @@ function bindMaster(){loadMaster();
 document.getElementById("ml").onclick=mlClick;
 document.getElementById("mq").oninput=function(){MQ=this.value;drawMaster()};
 document.getElementById("mks").onclick=function(e){var b=e.target.closest("[data-mf]");if(!b)return;if(b.dataset.mf==="req"){document.getElementById("mreqc").scrollIntoView({behavior:"smooth"});return}MF=b.dataset.mf;drawMaster()};
-document.getElementById("mreq").onclick=reqAct;document.getElementById("mbe").onclick=billDlg;drawBill()}
+document.getElementById("mreq").onclick=reqAct;document.getElementById("mbe").onclick=billDlg;drawBill();fcmBind()}
 function bindMnew(){var msg=function(t,bad){var m=document.getElementById("mmsg");if(m){m.textContent=t;m.style.color=bad?"var(--er)":"var(--ok)"}};
 document.getElementById("mc").onclick=function(){var n=val("mn"),o=val("mo"),em=val("mem").toLowerCase(),pw=document.getElementById("mp").value.trim();
 if(!n||!o||!/^\S+@\S+\.\S+$/.test(em)||pw.length<6){msg("সব ঘর পূরণ করুন (পাসওয়ার্ড কমপক্ষে ৬ অক্ষর)।",1);return}
