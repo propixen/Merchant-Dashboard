@@ -336,35 +336,56 @@ tbody tr:hover td{background:color-mix(in srgb,var(--bg) 55%,transparent)}
 <nav id="nav"></nav>
 <main id="main"></main>
 </div>
-<button id="appMenuBackdrop" type="button" aria-label="বন্ধ করুন" tabindex="-1"></button>
-<button id="appMenuToggle" type="button" aria-controls="nav" aria-expanded="false"></button>
 <div id="toast" role="status"></div>
 <div id="dlg"></div>
 <style>
 /* ===== Android app (WebView) status bar fix ===== */
 :root{--sat:env(safe-area-inset-top,0px)}
 html.wv{--sat:max(env(safe-area-inset-top,0px),32px);padding-top:0}
-#appMenuBackdrop,#appMenuToggle{display:none}
 @media(max-width:820px){
- html.wv nav{top:auto;bottom:calc(74px + env(safe-area-inset-bottom,0px));left:50%;right:auto;width:calc(100vw - 32px);max-width:380px;height:auto;max-height:70vh;padding:12px;flex-direction:column;gap:4px;overflow-x:hidden;overflow-y:auto;border-radius:18px;box-shadow:0 18px 48px rgba(8,14,26,.32);opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,10px);transition:opacity .18s ease,transform .18s ease,visibility .18s ease}
- html.wv.app-menu-open nav{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
- html.wv.app-menu-open nav::before{content:attr(aria-label);display:block;padding:2px 8px 10px;margin:0 0 4px;border-bottom:1px solid var(--nv2);color:var(--nt);font-size:13px;font-weight:600}
- html.wv.app-menu-open nav button{width:100%;min-height:44px;justify-content:flex-start;white-space:normal;padding:10px 12px}
- html.wv.app-menu-open nav button:last-child{margin-top:0}
- html.wv.app-menu-open nav .navacct{width:100%;margin:8px 0 0;margin-left:0;flex-direction:column;align-items:stretch;gap:2px;border-top:1px solid var(--nv2);padding:8px 0 0}
- html.wv.app-menu-open nav .navacct button{width:100%}
- html.wv.app-menu-open #appMenuBackdrop{display:block}
- html.wv #appMenuBackdrop{position:fixed;inset:0;z-index:45;border:0;padding:0;background:rgba(8,14,26,.36);backdrop-filter:blur(1px);-webkit-backdrop-filter:blur(1px);display:none}
- html.wv #appMenuToggle{all:unset;position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:55;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 20px;border:1px solid rgba(255,255,255,.26);border-radius:999px;background:linear-gradient(135deg,var(--or),#ff955b);color:var(--ink);font:600 15px/1.2 "Hind Siliguri",system-ui,sans-serif;cursor:pointer;touch-action:manipulation;box-shadow:0 8px 26px rgba(16,26,44,.32);transform:translateX(-50%);transition:filter .15s,box-shadow .15s}
- html.wv #appMenuToggle:hover{filter:brightness(1.04);box-shadow:0 10px 30px rgba(16,26,44,.38)}
- html.wv #appMenuToggle:focus-visible{outline:3px solid #fff;outline-offset:3px}
- html.wv #appMenuToggle svg{width:20px;height:20px;flex:none}
- html.wv.app-menu-open #appMenuToggle{background:var(--nv);color:#fff;border-color:rgba(255,255,255,.12)}
- html.wv.app-menu-open #appMenuToggle svg{color:var(--or)}
- html.wv .app{padding-top:var(--sat);padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
- html.wv .acct{top:var(--sat)}
+ html.wv nav{top:auto;bottom:0;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+ html.wv .app{padding-top:var(--sat);padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}
  html.wv .lgw{padding-top:calc(24px + var(--sat))}
 }
+
+/* ===== MOBILE ONLY: bottom bar + full menu sheet (desktop untouched) ===== */
+nav .mmore{display:none}
+#msheet{display:none}
+@media(max-width:820px){
+nav{position:fixed!important;top:auto!important;bottom:0!important;left:0!important;right:0!important;width:100%!important;height:auto!important;flex-direction:row!important;align-items:stretch;justify-content:space-around;gap:2px!important;overflow:visible!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))!important;border-radius:18px 18px 0 0!important;box-shadow:0 -8px 24px rgba(0,0,0,.22);z-index:50}
+nav .brand,nav .navacct,nav button[data-v]:not(.mpri){display:none!important}
+nav button.mpri,nav .mmore{display:flex!important;flex:1 1 0;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px!important;margin:0!important;font-size:10.5px;line-height:1.15;border-radius:12px;text-align:center;white-space:nowrap}
+nav button.mpri>span,nav .mmore>span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+nav button.mpri svg,nav .mmore svg{width:21px;height:21px}
+nav button.mpri .soonpill{display:none}
+nav .mmore{color:var(--nt);cursor:pointer}
+nav .mmore:hover,nav .mmore:active{background:var(--nv2);color:#fff}
+.app,html.wv .app{padding-top:0!important;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+html.wv .app{padding-top:var(--sat,0px)!important}
+.acct{top:var(--sat,0px)!important}
+#msheet{position:fixed;inset:0;z-index:1000;display:none}
+#msheet.open{display:block}
+#msheet .mbk{position:absolute;inset:0;background:rgba(8,14,26,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:mfade .18s ease both}
+#msheet .mpn{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 16px);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--nv);color:var(--nt);border:1px solid var(--nv2);border-radius:22px;padding:16px 14px 18px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:mup .22s cubic-bezier(.2,.7,.2,1) both}
+#msheet .mttl{font-size:12.5px;font-weight:600;letter-spacing:.04em;padding:2px 6px 12px;color:var(--nt)}
+#msheet .mgr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#msheet .mt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:88px;padding:12px 6px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:var(--nt);font-size:12px;line-height:1.25;text-align:center;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .1s}
+#msheet .mt:active{transform:scale(.96);background:var(--nv2)}
+#msheet .mt svg{width:24px;height:24px;flex:none}
+#msheet .mt span{display:block;max-width:100%;overflow-wrap:anywhere}
+#msheet .mt.on{background:var(--nv2);color:#fff;font-weight:600;border-color:var(--or)}
+#msheet .mt.on svg{color:var(--or)}
+#msheet .mt.out{color:#ff9188}
+#msheet .mt .soonpill{margin-left:0;font-size:9px}
+#msheet .mac{margin-top:14px;padding-top:14px;border-top:1px solid var(--nv2)}
+#msheet .mt:focus-visible,#msheet .mcl:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+#msheet .mcl{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;padding:14px 26px;border-radius:99px;background:var(--nv);color:#fff;font-weight:600;font-size:15px;border:1px solid var(--nv2);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#msheet .mcl svg{color:var(--or);width:18px;height:18px}
+@keyframes mfade{from{opacity:0}to{opacity:1}}
+@keyframes mup{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+}
+@media(max-width:340px){#msheet .mgr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px) and (prefers-reduced-motion:reduce){#msheet .mbk,#msheet .mpn{animation:none}}
 </style>
 <script>
 var FLOW=["Pending","Pickup assigned","Picked up","At hub","In transit","Last mile hub","Out for delivery","Delivered"];
@@ -512,7 +533,31 @@ function render(){if(MT&&!READY)return;navIcons();
 if(view==="master"&&CTX){if(PT||PUSHING){setTimeout(function(){if(view==="master"&&CTX)render()},300);return}enterMaster();return}
 if(view!=="rcv")camStop();applyTheme();
 document.getElementById("nav").innerHTML='<div class="brand" role="button" tabindex="0" data-navt="1" data-nt="'+tr("মেনু ছোট বা বড় করুন")+'"><span class="mk">'+ic("box")+'</span><span>'+(view==="master"||view==="mnew"||view==="mfraud"||view==="mtab"?'মাস্টার প্যানেল<small>মার্চেন্ট ম্যানেজমেন্ট</small>':'মার্চেন্ট প্যানেল<small>অর্ডার, স্টক ও ট্র্যাকিং</small>')+'</span></div>'+VIEWS.map(function(v){return '<button data-v="'+v[0]+'" data-nt="'+tr(v[1])+'" aria-label="'+tr(v[1])+'" class="'+(v[0]===view?"on":"")+(soonBadge(v[0])?" soon":"")+'">'+ic(v[0])+'<span>'+v[1]+(soonBadge(v[0])?'<i class="soonpill">Soon</i>':'')+'</span></button>'}).join("")+(MT&&ME?'<div class="navacct">'+(ME.role==="user"?"":'<button data-pw="1" data-nt="'+tr("পাসওয়ার্ড বদলান")+'">'+ic("pw")+'<span>পাসওয়ার্ড বদলান</span></button>')+'<button data-logout="1" class="out" data-nt="'+tr("লগআউট")+'">'+ic("out")+'<span>লগআউট</span></button></div>':'');
-document.querySelectorAll("nav button[data-v]").forEach(function(b){b.onclick=function(){go(b.dataset.v);navAfterSelect()}});
+document.querySelectorAll("nav button[data-v]").forEach(function(b){b.onclick=function(){go(b.dataset.v);navAfterSelect()}});;mnavBuild()
+EN.push(["সব মেনু","All menus"],["মেনু","Menu"]);
+/* ===== MOBILE MENU: bottom bar + full menu sheet ===== */
+function mnavBuild(){var n=document.getElementById("nav");if(!n)return;P.menu='<path d="M4 7h16M4 12h16M4 17h16"/>';
+var bs=[].slice.call(n.querySelectorAll("button[data-v]")),c=0;bs.forEach(function(b){b.classList.remove("mpri")});
+["dash","orders","new","track"].forEach(function(k){var b=n.querySelector('button[data-v="'+k+'"]');if(b){b.classList.add("mpri");c++}});
+if(!c)bs.slice(0,4).forEach(function(b){b.classList.add("mpri")});
+var old=n.querySelector(".mmore");if(old)old.remove();
+var m=document.createElement("button");m.type="button";m.className="mmore";m.setAttribute("data-mmore","1");m.setAttribute("aria-label",tr("মেনু"));m.innerHTML=ic("menu")+"<span>"+esc(tr("মেনু"))+"</span>";n.appendChild(m)}
+function mOpen(){var o=document.getElementById("msheet");if(o)o.remove();
+var ico=function(k){return P[k]?ic(k):ic("box")};
+var tiles=VIEWS.map(function(v){return '<button type="button" class="mt'+(v[0]===view?" on":"")+'" data-mv="'+v[0]+'">'+ico(v[0])+'<span>'+esc(tr(v[1]))+'</span>'+(typeof soonBadge==="function"&&soonBadge(v[0])?'<i class="soonpill">Soon</i>':'')+'</button>'}).join("");
+var acc=(MT&&ME)?'<div class="mac"><div class="mgr">'+(ME.role==="user"?"":'<button type="button" class="mt" data-pw="1">'+ico("pw")+'<span>'+esc(tr("পাসওয়ার্ড বদলান"))+'</span></button>')+'<button type="button" class="mt out" data-logout="1">'+ico("out")+'<span>'+esc(tr("লগআউট"))+'</span></button></div></div>':"";
+P.xx='<path d="M6 6l12 12M18 6L6 18"/>';
+var h=document.createElement("div");h.id="msheet";h.setAttribute("role","dialog");h.setAttribute("aria-modal","true");
+h.innerHTML='<div class="mbk"></div><div class="mpn"><div class="mttl">'+esc(tr("সব মেনু"))+'</div><div class="mgr">'+tiles+'</div>'+acc+'</div><button type="button" class="mcl">'+ic("xx")+'<span>'+esc(tr("বন্ধ করুন"))+'</span></button>';
+h.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("button,.mbk");if(!t)return;
+if(t.classList.contains("mbk")||t.classList.contains("mcl")){mClose();return}
+if(t.dataset.mv){var v=t.dataset.mv;mClose();go(v);window.scrollTo(0,0);return}
+if(t.dataset.pw||t.dataset.logout)mClose()});
+document.body.appendChild(h);h.classList.add("open");document.documentElement.style.overflow="hidden"}
+function mClose(){var h=document.getElementById("msheet");if(h)h.remove();document.documentElement.style.overflow=""}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-mmore]");if(b){e.preventDefault();mOpen()}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")mClose()});
+window.addEventListener("resize",function(){if(window.innerWidth>820)mClose()});
 var m=document.getElementById("main");m.innerHTML=acctBar()+topBar()+(soonOn(view)?vSoon(view):({dash:vDash,orders:vOrders,"new":vNew,inv:vInv,track:vTrack,label:vLabel,cust:vCust,fraud:vFraud,fin:vFin,bulk:vBulk,imp:vImp,rcv:vRcv,cour:vCour,team:vTeam,inbox:vInbox,sub:vSub,master:vMaster,mnew:vMnew,mfraud:vMfraud,mtab:vMtab})[view]());
 var f=soonOn(view)?null:({"new":bindNew,inv:bindInv,cour:bindCour,team:bindTeam,inbox:bindInbox,sub:bindSub,master:bindMaster,mnew:bindMnew,mfraud:bindMfraud,mtab:bindMtab,dash:bindOrders,orders:bindOrders,track:bindOrders,label:bindLabel,bulk:bindBulk,imp:bindImp,rcv:bindRcv,cust:bindCust,fraud:bindFraud,fin:bindFin})[view];if(f)f();tl()}
 function isTerm(s){return TERM.indexOf(s)>-1}
@@ -2203,26 +2248,6 @@ tok().then(function(t){return fetch(CONNECT_URL,{method:"POST",headers:{"Content
 EN.push(["ফ্রড চেকার API", "Fraud Checker API"],["এখানে একবার BD Courier-এর API Key বসালে সব মার্চেন্ট ফ্রড চেকার ব্যবহার করতে পারবে।", "Add the BD Courier API key once here and all merchants can use the Fraud Checker."]);
 EN.push(["থানা / উপজেলা লিখুন", "Enter thana / upazila"],["এরিয়া / গ্রাম লিখুন (ঐচ্ছিক)", "Enter area / village (optional)"],["যেমন: বিকাশে Send Money করুন, রেফারেন্সে দোকানের নাম লিখুন", "e.g. Send Money via bKash and write the shop name in the reference"],["যেমন 9AB1CD2EFG", "e.g. 9AB1CD2EFG"],["যেমন 500", "e.g. 500"],["Developer/API পেজ থেকে Key এখানে পেস্ট করুন", "Paste the key from the Developer/API page here"]);
 EN.push(["প্রিন্ট", "Print"],["✓ আবার প্রিন্ট", "✓ Print again"],["আজকের কোনো পার্সেল কুরিয়ারে পাঠানো নেই, তাই প্রিন্ট করার মতো কিছু নেই।", "No parcels were sent to a courier today, so there is nothing to print."],["আজকের সব প্রিন্ট (", "Print all of today's ("],["আইটেম", "Items"],["BD Courier থেকে উত্তর আনা যায়নি। একটু পরে চেষ্টা করুন।", "Could not get a reply from BD Courier. Please try again shortly."],["আজকের চেক লিমিট শেষ। কাল আবার চেষ্টা করুন।", "Today's check limit is used up. Please try again tomorrow."],["আপনার অ্যাকসেস নেই।", "You don't have access."],["ডেটা আনা যায়নি (", "Could not load data ("],["ফ্রড চেকারের API Key এখনো সেট করা হয়নি। মাস্টারকে জানান।", "The Fraud Checker API key is not set yet. Please tell the master admin."],["লগইন মেয়াদ শেষ। আবার লগইন করুন।", "Your login has expired. Please sign in again."],["কাস্টমারের নাম্বার দিন: সব কুরিয়ারে কয়টি পার্সেল ডেলিভারি ও রিটার্ন হয়েছে এবং সাকসেস রেশিও দেখুন।", "Enter a customer's number to see how many parcels were delivered and returned across all couriers, and the success ratio."],["১১ ডিজিটের মোবাইল নাম্বার লিখুন", "Enter an 11-digit mobile number"],["কুরিয়ারগুলোর নিজস্ব রেকর্ড থেকে", "From the couriers' own records"],["এখনো কোনো পার্সেলের রেজাল্ট নেই।", "No parcel results yet."],["ঝুঁকিপূর্ণ কাস্টমার: সব কুরিয়ার মিলিয়ে সাকসেস রেশিও কম।", "Risky customer: low success ratio across all couriers."],["নিরাপদ কাস্টমার: সব কুরিয়ার মিলিয়ে সাকসেস রেশিও ভালো।", "Safe customer: good success ratio across all couriers."],["সতর্ক থাকুন: রিটার্ন একটু বেশি।", "Be careful: returns are a bit high."],[": ডেটা আনা যায়নি (", ": Could not load data ("],["শুধু এই ড্যাশবোর্ডের অর্ডার থেকে", "From this dashboard's orders only"],["এই নাম্বারে এই ড্যাশবোর্ডে কোনো অর্ডার নেই।", "There are no orders for this number on this dashboard."],["ডেটা আনা হচ্ছে…", "Loading data…"],["সব কুরিয়ারের ডেটা দেখার সার্ভার এখনো চালু করা হয়নি। নিচে শুধু আপনার নিজের হিস্ট্রি দেখানো হচ্ছে।", "The server for all-courier data is not set up yet. Only your own history is shown below."],["রেসপন্সে কোনো ডেটা নেই", "No data in the response"],["সংরক্ষিত ফলাফল (৬ ঘণ্টার মধ্যে আগে চেক করা)", "Saved result (checked earlier within 6 hours)"],["সব কুরিয়ার", "All couriers"],["এই একটা Key দিয়েই সব মার্চেন্ট ফ্রড চেকার চালাতে পারবে। Key সার্ভারে সুরক্ষিত থাকে, মার্চেন্টদের ব্রাউজারে কখনো যায় না।", "One key is enough for all merchants to use the Fraud Checker. The key stays safe on the server and never reaches merchants' browsers."],["index.html-এ", "Set"],["বসান (Cloudflare Worker-এর URL)।", "in index.html (the Cloudflare Worker URL)."],["সার্ভার সেট নেই", "Server not set"],["Key এখনো সেট নেই", "Key not set yet"],["Key সেট আছে", "Key is set"],["· আপডেট:", "· Updated:"],["নিচে Key দিয়ে সেভ করুন।", "Enter the key below and save."],["শেষ ৪ অক্ষর: ••••", "Last 4 characters: ••••"],["সার্ভার সমস্যা", "Server problem"],["আগে FRAUD_URL সেট করুন।", "Set FRAUD_URL first."],["সঠিক API Key দিন।", "Enter a valid API key."],["একাধিক পার্সেলের শেষ অংশ", "Several parcels match the ending"],["মিলেছে। কোনটি রিসিভ করবেন?", "— which one will you receive?"],["পার্সেল হাতে থাকলে রিটার্ন ধরে রিসিভ করুন।", "If you have the parcel in hand, receive it as a return."],["টি পার্সেল", " parcels"],["স্ক্যান ছাড়া", "Without scan"],["Excel লাইব্রেরি লোড হয়নি। ইন্টারনেট চেক করুন।", "The Excel library did not load. Check your internet."],["Excel ফাইল পড়া যায়নি।", "Could not read the Excel file."],["টেমপ্লেট তৈরি করা যায়নি।", "Could not create the template."],["শেষ ৭ দিন", "Last 7 days"],["সাইজ:", "Size:"],["প্রিন্ট করার মতো অর্ডার নেই। আগে অর্ডার কুরিয়ারে পাঠান, তবেই CID তৈরি হয়।", "No orders to print. Send an order to a courier first; the CID is created only then."],[" কেজি", " kg"],["A4 শিট (এক পেজে অনেকগুলো)", "A4 sheet (many per page)"],["থার্মাল রোল (প্রতি পেজে ১টি)", "Thermal roll (1 per page)"],["প্রিন্ট ডায়ালগে Scale ১০০% / Margins ডিফল্ট রাখুন এবং Headers and footers বন্ধ করুন। রোল প্রিন্টারে পেপার সাইজ স্টিকারের সাইজের সমান ধরা হয়।", "In the print dialog keep Scale 100% and Margins Default, and turn off Headers and footers. On roll printers the paper size is set equal to the sticker size."],["প্রিভিউর জন্য স্টিকার লাইব্রেরি লোড হয়নি। ইন্টারনেট চেক করুন।", "The sticker library for the preview did not load. Check your internet."],["প্রিভিউ বানানো যায়নি।", "Could not build the preview."],["কিছু স্টিকারের তথ্য অসম্পূর্ণ:", "Some sticker details are incomplete:"],["খালি ঘরসহ প্রিন্ট হবে। তবুও প্রিন্ট করবেন?", "It will print with empty fields. Print anyway?"],["সেভ হয়েছে।", "Saved."],["সেট নেই", "Not set"],["টাকা / মাস", "Amount / month"],["মাধ্যম ও নম্বর", "Method & number"],["Approve করার আগে আপনার বিকাশ/নগদ অ্যাপে TrxID আর টাকার পরিমাণ মিলিয়ে নিন।", "Before approving, match the TrxID and amount in your bKash/Nagad app."],["মার্চেন্টরা এই নম্বরে টাকা পাঠিয়ে TrxID জমা দেবে। যেটা ব্যবহার করবেন না সেটা খালি রাখুন।", "Merchants will send money to this number and submit the TrxID. Leave blank any you won't use."],[" নম্বর", " number"],["এখনো কোনো নম্বর দেওয়া হয়নি — মার্চেন্টরা পেমেন্ট করতে পারবে না", "No number has been set yet — merchants cannot pay"],["এখনো কোনো মেসেজ আসেনি।", "No messages yet."],["কাস্টমার WhatsApp, Messenger বা Instagram-এ মেসেজ দিলে এখানে দেখা যাবে।", "When a customer messages you on WhatsApp, Messenger or Instagram, it will show up here."],["একটি কথোপকথন বেছে নিন।", "Select a conversation."],["কাস্টমারের WhatsApp, Messenger ও Instagram মেসেজ এক জায়গায়।", "Customer messages from WhatsApp, Messenger and Instagram in one place."],["টি নতুন", "new"],["কোনো বার্তা নেই।", "No messages."],["উত্তর লিখুন", "Write a reply"],["Meta সেটআপ এখনো বাকি। অ্যাডমিন App ID ও সার্ভার URL যোগ করলে কানেক্ট বাটন চালু হবে।", "Meta setup is still pending. The connect button turns on once the admin adds the App ID and server URL."],["Meta অ্যাকাউন্ট কানেক্ট করুন", "Connect Meta account"],["কানেক্ট করতে মালিক বা অ্যাডমিন লগইন করুন।", "Sign in as the owner or an admin to connect."],["চ্যানেল কানেক্ট", "Connect channels"],["শুধু এই মার্চেন্টের অ্যাকাউন্ট", "This merchant's account only"]);
-EN.push(["মেনু","Menu"],["মেনু খুলুন","Open menu"],["মেনু বন্ধ করুন","Close menu"],["সব মেনু","All menus"]);
-(function(){
- var root=document.documentElement,nav=document.getElementById("nav"),toggle=document.getElementById("appMenuToggle"),backdrop=document.getElementById("appMenuBackdrop");
- if(!nav||!toggle||!backdrop)return;
- function setOpen(open){
-  open=!!open&&root.classList.contains("wv")&&window.innerWidth<821;
-  root.classList.toggle("app-menu-open",open);
-  nav.setAttribute("aria-label",tr("সব মেনু"));
-  var icon=open?"<path d=\"M18 6 6 18M6 6l12 12\"/>":"<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/>";
-  toggle.innerHTML="<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">"+icon+"</svg><span>"+tr(open?"বন্ধ করুন":"মেনু")+"</span>";
-  toggle.setAttribute("aria-label",tr(open?"মেনু বন্ধ করুন":"মেনু খুলুন"));
-  toggle.setAttribute("aria-expanded",open?"true":"false");
- }
- toggle.addEventListener("click",function(){setOpen(!root.classList.contains("app-menu-open"))});
- backdrop.addEventListener("click",function(){setOpen(false);toggle.focus()});
- nav.addEventListener("click",function(e){if(e.target.closest("button[data-v],button[data-pw],button[data-logout]"))setOpen(false)});
- document.addEventListener("keydown",function(e){if(e.key==="Escape"&&root.classList.contains("app-menu-open")){setOpen(false);toggle.focus()}});
- window.addEventListener("resize",function(){if(window.innerWidth>=821)setOpen(false)});
- setOpen(false);
-})();
 if(MT){startAuth()}else{render();dbStart()}
 </script>
 </body>
