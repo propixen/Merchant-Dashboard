@@ -274,7 +274,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--or);box-shadow:0 0 0 
 /* ===== Brand header sidebar er upore frozen; shudhu menu scroll hobe ===== */
 @media(min-width:821px){nav{padding-top:0}nav .brand{position:sticky;top:0;z-index:3;background:var(--nv);padding:20px 8px 16px;margin-bottom:4px}}
 /* লোগোতে ক্লিক করলে সাইডবার ছোট (শুধু আইকন) বা বড় হয় */
-@media(min-width:821px){.brand{cursor:pointer}nav{transition:width .18s}main{transition:margin-left .18s}
+@media(min-width:821px){.brand{cursor:pointer}nav{transition:width .12s}main{transition:margin-left .12s}
 html.navmin nav{width:76px}html.navmin main{margin-left:76px}
 html.navmin nav .brand{justify-content:center;padding-left:0;padding-right:0}html.navmin .brand>span:not(.mk),html.navmin nav button>span{display:none}
 html.navmin nav button{justify-content:center;padding-left:0;padding-right:0}}
@@ -470,8 +470,14 @@ function dk(){return S.theme?S.theme==="dark":window.matchMedia("(prefers-color-
 function canDel(){return!(MT&&ME&&ME.role==="user")}
 function applyTheme(){document.body.classList.toggle("nodel",!canDel());var r=document.documentElement;if(S.theme)r.setAttribute("data-theme",S.theme);else r.removeAttribute("data-theme")}
 document.addEventListener("click",function(e){if(e.target.closest("[data-theme-t]")){S.theme=dk()?"light":"dark";save();render()}});
-try{if(localStorage.getItem("nsd-navmin")==="1")document.documentElement.classList.add("navmin")}catch(e){}
-function navToggle(){var m=document.documentElement.classList.toggle("navmin");try{localStorage.setItem("nsd-navmin",m?"1":"0")}catch(e){}}
+var NAV_PINNED=false,NAV_AUTO_TIMER=0,NAV_SUPPRESS_HOVER=false;
+try{var np=localStorage.getItem("nsd-navpin"),nm=localStorage.getItem("nsd-navmin");NAV_PINNED=np==="1"||(np===null&&nm==="0");document.documentElement.classList.toggle("navmin",!NAV_PINNED)}catch(e){document.documentElement.classList.add("navmin")}
+function navAutoOpen(){if(window.innerWidth<821||NAV_PINNED||NAV_SUPPRESS_HOVER)return;if(NAV_AUTO_TIMER){clearTimeout(NAV_AUTO_TIMER);NAV_AUTO_TIMER=0}document.documentElement.classList.remove("navmin")}
+function navAutoClose(){if(window.innerWidth<821||NAV_PINNED)return;if(NAV_AUTO_TIMER)clearTimeout(NAV_AUTO_TIMER);NAV_AUTO_TIMER=setTimeout(function(){var n=document.getElementById("nav");if(!NAV_PINNED&&window.innerWidth>=821&&n&&!n.matches(":hover")&&!n.contains(document.activeElement))document.documentElement.classList.add("navmin");NAV_AUTO_TIMER=0},100)}
+function navAfterSelect(){if(window.innerWidth<821)return;if(NAV_AUTO_TIMER){clearTimeout(NAV_AUTO_TIMER);NAV_AUTO_TIMER=0}NAV_PINNED=false;var n=document.getElementById("nav");NAV_SUPPRESS_HOVER=!!(n&&n.matches(":hover"));document.documentElement.classList.add("navmin");try{localStorage.setItem("nsd-navpin","0")}catch(e){}navTip(null)}
+function navFocusIn(){NAV_SUPPRESS_HOVER=false;navAutoOpen()}
+(function(){var n=document.getElementById("nav");if(!n)return;n.addEventListener("mouseenter",navAutoOpen);n.addEventListener("mouseleave",function(){NAV_SUPPRESS_HOVER=false;navAutoClose()});n.addEventListener("focusin",navFocusIn);n.addEventListener("focusout",navAutoClose);window.addEventListener("resize",function(){if(window.innerWidth>=821&&!NAV_PINNED)document.documentElement.classList.add("navmin")})})();
+function navToggle(){NAV_PINNED=!NAV_PINNED;NAV_SUPPRESS_HOVER=false;var n=document.getElementById("nav");if(NAV_PINNED)document.documentElement.classList.remove("navmin");else if(n&&n.matches(":hover"))navAutoOpen();else document.documentElement.classList.add("navmin");try{localStorage.setItem("nsd-navpin",NAV_PINNED?"1":"0")}catch(e){}}
 document.addEventListener("click",function(e){if(e.target.closest("[data-navt]"))navToggle()});
 document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest("[data-navt]")){e.preventDefault();navToggle()}});
 /* ছোট সাইডবারে আইকনের পাশে ট্যাবের নাম */
@@ -488,7 +494,7 @@ function render(){if(MT&&!READY)return;navIcons();
 if(view==="master"&&CTX){if(PT||PUSHING){setTimeout(function(){if(view==="master"&&CTX)render()},300);return}enterMaster();return}
 if(view!=="rcv")camStop();applyTheme();
 document.getElementById("nav").innerHTML='<div class="brand" role="button" tabindex="0" data-navt="1" data-nt="'+tr("মেনু ছোট বা বড় করুন")+'"><span class="mk">'+ic("box")+'</span><span>'+(view==="master"||view==="mnew"||view==="mfraud"||view==="mtab"?'মাস্টার প্যানেল<small>মার্চেন্ট ম্যানেজমেন্ট</small>':'মার্চেন্ট প্যানেল<small>অর্ডার, স্টক ও ট্র্যাকিং</small>')+'</span></div>'+VIEWS.map(function(v){return '<button data-v="'+v[0]+'" data-nt="'+tr(v[1])+'" aria-label="'+tr(v[1])+'" class="'+(v[0]===view?"on":"")+(soonBadge(v[0])?" soon":"")+'">'+ic(v[0])+'<span>'+v[1]+(soonBadge(v[0])?'<i class="soonpill">Soon</i>':'')+'</span></button>'}).join("")+(MT&&ME?'<div class="navacct">'+(ME.role==="user"?"":'<button data-pw="1" data-nt="'+tr("পাসওয়ার্ড বদলান")+'">'+ic("pw")+'<span>পাসওয়ার্ড বদলান</span></button>')+'<button data-logout="1" class="out" data-nt="'+tr("লগআউট")+'">'+ic("out")+'<span>লগআউট</span></button></div>':'');
-document.querySelectorAll("nav button[data-v]").forEach(function(b){b.onclick=function(){go(b.dataset.v)}});
+document.querySelectorAll("nav button[data-v]").forEach(function(b){b.onclick=function(){go(b.dataset.v);navAfterSelect()}});
 var m=document.getElementById("main");m.innerHTML=acctBar()+topBar()+(soonOn(view)?vSoon(view):({dash:vDash,orders:vOrders,"new":vNew,inv:vInv,track:vTrack,label:vLabel,cust:vCust,fraud:vFraud,fin:vFin,bulk:vBulk,imp:vImp,rcv:vRcv,cour:vCour,team:vTeam,inbox:vInbox,sub:vSub,master:vMaster,mnew:vMnew,mfraud:vMfraud,mtab:vMtab})[view]());
 var f=soonOn(view)?null:({"new":bindNew,inv:bindInv,cour:bindCour,team:bindTeam,inbox:bindInbox,sub:bindSub,master:bindMaster,mnew:bindMnew,mfraud:bindMfraud,mtab:bindMtab,dash:bindOrders,orders:bindOrders,track:bindOrders,label:bindLabel,bulk:bindBulk,imp:bindImp,rcv:bindRcv,cust:bindCust,fraud:bindFraud,fin:bindFin})[view];if(f)f();tl()}
 function isTerm(s){return TERM.indexOf(s)>-1}
