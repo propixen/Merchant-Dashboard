@@ -1114,16 +1114,22 @@ return out}
 function fcPct(p){return p==null?"—":p+"%"}
 function fcLvl(p,r){return p==null?"":(r>=2&&p<60)||p<60?"er":p>=80?"ok":"wa"}
 function fcTiles(a){return'<div class="kpis">'+a.map(function(x){return'<div class="rt2 nc '+x[0]+'" style="cursor:default"><b>'+x[2]+'</b><span>'+x[1]+'</span></div>'}).join("")+'</div>'}
+function fcRatioHtml(x){var a=x.ratio,p=a.delivery_ratio,lv=p==null?"":p<60?"er":p>=80?"ok":"wa";
+var t=p==null?sx("কোনো রেশিও পাওয়া যায়নি","No ratio available"):sx("ডেলিভারি ","Delivered ")+p+"%"+(a.cancellation_ratio==null?"":sx(" · ক্যানসেল "," · Cancelled ")+a.cancellation_ratio+"%");
+if(a.volume_range)t+=sx(" · পার্সেল "," · Parcels ")+a.volume_range;if(a.reports)t+=sx(" · ফ্রড রিপোর্ট "," · Fraud reports ")+a.reports;
+return'<div class="'+(lv==="er"||a.reports?"nwarn":"fh "+(lv||"mu"))+'" style="margin:10px 0 0;display:block"><b>'+esc(x.prov)+':</b> '+esc(t)+'<small style="display:block;opacity:.8">'+sx("সঠিক সংখ্যা নেই, তাই উপরের মোট হিসাবে যোগ হয়নি।","No exact counts, so this is not included in the totals.")+'</small></div>'}
 function fcAllHtml(res){
-var lines=[],seen={},sum={t:0,d:0,r:0},ok=0,errs=[];
-res.forEach(function(x){if(x.err){errs.push(x);return}ok++;
+var lines=[],seen={},sum={t:0,d:0,r:0},ok=0,errs=[],rat=[];
+res.forEach(function(x){if(x.err){errs.push(x);return}ok++;if(x.ratio){rat.push(x);return}
 if(x.rows.length){x.rows.forEach(function(e){lines.push({n:e.name,s:e.s});if(!seen[e.name.toLowerCase()]){seen[e.name.toLowerCase()]=1;sum.t+=e.s.t;sum.d+=e.s.d;sum.r+=e.s.r}})}
 else if(x.tot){lines.push({n:x.prov,s:x.tot});if(!seen[x.prov.toLowerCase()]){seen[x.prov.toLowerCase()]=1;sum.t+=x.tot.t;sum.d+=x.tot.d;sum.r+=x.tot.r}}});
 var h=secH("<svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='10'/><path d='M2 12h20'/><path d='M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z'/></svg>","সব কুরিয়ারের ডেটা (অল ওভার)","কুরিয়ারগুলোর নিজস্ব রেকর্ড থেকে");
-if(ok){var p=sum.t?Math.round(sum.d*100/sum.t):null,lv=fcLvl(p,sum.r);
+if(ok>rat.length){var p=sum.t?Math.round(sum.d*100/sum.t):null,lv=fcLvl(p,sum.r);
 h+=fcTiles([["","মোট পার্সেল",sum.t],["ok","ডেলিভারড",sum.d],[sum.r?"er":"","রিটার্ন / ক্যানসেল",sum.r],[lv,"টোটাল সাকসেস রেশিও",fcPct(p)]]);
-h+='<div class="'+(lv==="er"?"nwarn":"fh "+(lv||"ok"))+'" style="margin:0 0 12px;display:block">'+(p==null?"এখনো কোনো পার্সেলের রেজাল্ট নেই।":lv==="er"?"ঝুঁকিপূর্ণ কাস্টমার: সব কুরিয়ার মিলিয়ে সাকসেস রেশিও কম।":lv==="wa"?"সতর্ক থাকুন: রিটার্ন একটু বেশি।":"নিরাপদ কাস্টমার: সব কুরিয়ার মিলিয়ে সাকসেস রেশিও ভালো।")+'</div>';
+var rb=rat.some(function(x){var v=x.ratio.delivery_ratio;return(v!=null&&v<60)||x.ratio.reports>0});
+h+=rb?'<div class="nwarn" style="margin:0 0 12px;display:block">'+sx("সতর্ক থাকুন: নিচের একটি কুরিয়ারে সাকসেস রেশিও কম বা ফ্রড রিপোর্ট আছে।","Be careful: a courier below shows a low success ratio or a fraud report.")+'</div>':'<div class="'+(lv==="er"?"nwarn":"fh "+(lv||"ok"))+'" style="margin:0 0 12px;display:block">'+(p==null?"এখনো কোনো পার্সেলের রেজাল্ট নেই।":lv==="er"?"ঝুঁকিপূর্ণ কাস্টমার: সব কুরিয়ার মিলিয়ে সাকসেস রেশিও কম।":lv==="wa"?"সতর্ক থাকুন: রিটার্ন একটু বেশি।":"নিরাপদ কাস্টমার: সব কুরিয়ার মিলিয়ে সাকসেস রেশিও ভালো।")+'</div>';
 h+='<div class="wrap"><table class="ot"><thead><tr><th>কুরিয়ার</th><th>মোট</th><th>ডেলিভারড</th><th>রিটার্ন</th><th>সাকসেস</th></tr></thead><tbody>'+lines.map(function(l){return'<tr><td data-l="কুরিয়ার"><b>'+esc(l.n)+'</b></td><td data-l="মোট">'+l.s.t+'</td><td data-l="ডেলিভারড">'+l.s.d+'</td><td data-l="রিটার্ন"><span class="'+(l.s.r?"low":"")+'">'+l.s.r+'</span></td><td data-l="সাকসেস">'+fcPct(l.s.p)+'</td></tr>'}).join("")+'</tbody></table></div>'}
+h+=rat.map(fcRatioHtml).join("");
 if(errs.length)h+='<div style="margin-top:10px">'+errs.map(function(x){return'<small class="low" style="display:block">'+esc(x.prov)+': ডেটা আনা যায়নি ('+esc(x.err)+')।</small>'}).join("")+'</div>';
 return{html:h,ok:ok}}
 function fcLocalHtml(d){var l=S.orders.filter(function(o){return o.phone&&nph(o.phone)===d}),h=secH("<svg viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='m12 2 10 5-10 5L2 7z'/><path d='m2 17 10 5 10-5'/><path d='m2 12 10 5 10-5'/></svg>","আমার ড্যাশবোর্ডের হিস্ট্রি","শুধু এই ড্যাশবোর্ডের অর্ডার থেকে");
@@ -1143,8 +1149,8 @@ var seq=++FCSEQ,H=secH("<svg viewBox='0 0 24 24' width='18' height='18' fill='no
 el.innerHTML='<div class="card" id="fca">'+H+'<div class="empty">ডেটা আনা হচ্ছে…</div></div><div class="card" id="fcl">'+fcLocalHtml(d)+'</div>';
 var show=function(h){if(seq!==FCSEQ)return;var a=document.getElementById("fca");if(a)a.innerHTML=h};
 if(!fraudReady()){show(H+'<div class="nwarn">সব কুরিয়ারের ডেটা দেখার সার্ভার এখনো চালু করা হয়নি। নিচে শুধু আপনার নিজের হিস্ট্রি দেখানো হচ্ছে।</div>');return}
-fraudReq("/fraud/"+d).then(function(res){var list=(res.providers||[]).map(function(x){return x.err?{prov:x.prov,err:x.err}:{prov:x.courier||x.prov,single:!!x.courier,tot:fcParse(x.aggregate),rows:fcBreak(x)}});
-var named=list.some(function(x){return!x.err&&(x.rows.length||x.single)}),used=false;list=list.filter(function(x){if(x.err||x.rows.length||x.single)return true;if(named||used)return false;used=true;return true});
+fraudReq("/fraud/"+d).then(function(res){var list=(res.providers||[]).map(function(x){return x.err?{prov:x.prov,err:x.err}:x.aggregate&&x.aggregate.ratio_only?{prov:x.prov,ratio:x.aggregate,rows:[]}:{prov:x.courier||x.prov,single:!!x.courier,tot:fcParse(x.aggregate),rows:fcBreak(x)}});
+var named=list.some(function(x){return!x.err&&(x.rows.length||x.single)}),used=false;list=list.filter(function(x){if(x.err||x.ratio||x.rows.length||x.single)return true;if(named||used)return false;used=true;return true});
 show(fcAllHtml(list).html+(res.cached?'<small style="display:block;margin-top:8px;opacity:.7">সংরক্ষিত ফলাফল (৬ ঘণ্টার মধ্যে আগে চেক করা)</small>':''))}).catch(function(e){show(H+'<div class="nwarn">'+esc(fraudErr(e))+'</div>')})}
 document.addEventListener("input",function(e){var t=e.target;if(t&&t.id==="fcq"){clearTimeout(fcRun.t);fcRun.t=setTimeout(function(){if(nph(t.value).length===11||!t.value.trim())fcRun()},250)}});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.id==="fcq"){e.preventDefault();fcRun()}});
@@ -1212,7 +1218,7 @@ return'<tr>'+td("নাম্বার","Number",'<b>'+esc(r.phone)+'</b>')+td("
 function fdLoadRec(more){return fdSend("/admin/records"+(more&&FDRCUR?"?cursor="+encodeURIComponent(FDRCUR):""),"GET").then(function(j){FDR=(more&&FDR?FDR:[]).concat(j.records||[]);FDRCUR=j.cursor||"";fdDrawRec();fdDrawTop()})}
 function fdCheck(){var d=nph($f("fd_ph").value),out=$f("fd_res");if(d.length!==11){toast(fdWhy("BADPHONE"));return}
 out.innerHTML='<div class="empty">'+sx("ডেটা আনা হচ্ছে…","Fetching data…")+'</div>';
-fdSend("/fraud/"+d+"?fresh=1","GET").then(function(res){var list=(res.providers||[]).map(function(x){return x.err?{prov:x.prov,err:fdWhy(x.err)}:{prov:x.prov,single:true,tot:fcParse(x.aggregate),rows:[]}});out.innerHTML=fcAllHtml(list).html;return fdLoadRec()}).catch(function(e){out.innerHTML='<div class="nwarn">'+esc(fdWhy(e.code||e.message))+'</div>'})}
+fdSend("/fraud/"+d+"?fresh=1","GET").then(function(res){var list=(res.providers||[]).map(function(x){return x.err?{prov:x.prov,err:fdWhy(x.err)}:x.aggregate&&x.aggregate.ratio_only?{prov:x.prov,ratio:x.aggregate,rows:[]}:{prov:x.prov,single:true,tot:fcParse(x.aggregate),rows:[]}});out.innerHTML=fcAllHtml(list).html;return fdLoadRec()}).catch(function(e){out.innerHTML='<div class="nwarn">'+esc(fdWhy(e.code||e.message))+'</div>'})}
 function bindMfraud(){if(!$f("fd_add"))return;FDA=null;FDR=null;FDRCUR="";
 var missing=function(e){var c=e&&e.code;fdWarn(c==="NOAUTH"||c==="NOKV"||c==="NOENCKEY"||c==="NOACCESS"?fdWhy(c):sx("ফ্রড ডাটাবেসের সার্ভার পাওয়া যায়নি। fraud-db-worker.js deploy করে এই ফাইলের FRAUD_URL-এ তার ঠিকানা বসান।","The fraud database server was not found. Deploy fraud-db-worker.js and put its address in FRAUD_URL in this file."));var l=$f("fd_list");if(l)l.innerHTML='<div class="empty">—</div>'};
 $f("fd_add").onclick=function(){if(!FDA){toast(sx("আগে সার্ভার চালু করুন।","Set up the server first."));return}fdForm()};
